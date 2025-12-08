@@ -1,0 +1,31 @@
+name: CI/CD - Build and Push
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+
+jobs:
+  #making sure the code compiles without errors
+  check-backend:
+    name: Check Backend (Maven)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build JAR (Skip Tests)
+        # clean package -DskipTests = Build the JAR, but don't run unit tests
+        run: mvn clean package -DskipTests
